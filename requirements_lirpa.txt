@@ -1,0 +1,11 @@
+# CROWN environment: crown_eval.py only. Python 3.11, CUDA 12.1.
+# Versions of the runs behind the report; auto_LiRPA 0.8.0 from its GitHub repository.
+#
+# 1. PyTorch (CUDA 12.1 build):
+#   pip install torch==2.5.1+cu121 --index-url https://download.pytorch.org/whl/cu121
+# 2. The rest:
+#   pip install -r requirements_lirpa.txt
+
+torch==2.5.1
+auto_LiRPA @ git+https://github.com/Verified-Intelligence/auto_LiRPA.git@e3930353a3589f7d10879f1e71223d1eefb57196
+numpy

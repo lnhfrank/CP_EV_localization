@@ -1,0 +1,110 @@
+# Robustness of conformal cyberattack localization with voltage-only GNNs (final report)
+# Relative paths start at the folder of the scripts (this repository).
+source_root: ../../../../Projects/4-GU_EV_loc   # clone of GU_EV_localization (TSG code, data cache, trained models), read-only
+
+feeders:
+  34bus:
+    data: results/2026-10-01_E3/data_cache/34bus_raw_8de3e95c791f.pkl
+    scenario: S3            # full retraining with the charging power of all 3 EVCSs withdrawn
+    substation_buses: [sourcebus, '800']
+  123bus:
+    data: results/2026-10-01_E3/data_cache/123bus_raw_715925230624.pkl
+    scenario: S5            # all 5 EVCSs withdrawn
+    substation_buses: ['150']
+
+# Voltage-only models: the "Retrain" models of the TSG revision, trained with the charging power of every
+# EVCS set to zero after standardization, so the power half of the input is zero in every graph
+arms:
+  clean_trained:
+    cache: results/2026-10-01_E3/cache_{bus}_e3000
+    seeds: [42, 43, 44, 45, 46, 47, 48, 49, 50, 51]
+    train_snr_db: null
+  noise_trained:            # E9 models, trained on voltages with white noise at 10 dB SNR
+    cache: results/2026-10-06_E9/cache_{bus}_snr10
+    seeds: [42, 43, 44, 45, 46]
+    train_snr_db: 10.0
+
+backbones: [GCN, GIN]
+
+model:
+  hidden_dim: 128
+  n_layers: 3
+  dropout: 0.3
+  readout: station
+  aux: {n_attack_types: 5, aux_hidden: 64}
+
+split:
+  test_size: 0.30
+  val_ratio: 0.50
+
+# Error levels as SNR in dB. eps = 10^(-SNR/20) * ref, with ref the median over buses of the voltage std
+# (src/noise.py of 4-GU_EV_loc). Random noise is Gaussian with std eps; worst-case error is any vector
+# with every 5-minute voltage sample within +-eps, so it has no more power than the random noise.
+error:
+  snr_db: [120, 110, 100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 5]
+  noise_stream: 77
+  threats:                  # which buses carry the error
+    clean_trained: [all, nosub]
+    noise_trained: [all]
+
+pgd:
+  steps: 40
+  step_frac: 0.1            # step = step_frac * eps per iteration, signed gradient
+
+single_bus:                 # error on one bus at a time, every bus in turn
+  seeds: [42, 43, 44, 45, 46]
+  snr_db: [60, 40, 20, 5]
+  pgd_steps: 20
+
+conformal:
+  alphas: [0.05, 0.10, 0.20]
+  main_alpha: 0.10
+  n_splits: 100
+  split_seed: 2026
+
+out_dir: results/robust
+report_dir: ../Final_Report   # figures/ and tables/ of the report
+paper_dir: ../../../../Projects/13-CP_EV_loc/Paper_2027_TPEC_CP_EV_loc   # TPEC 2027 paper, used only if the folder exists
+paper_figures: [fig_wave, fig_overview, fig_levels, fig_spread]   # also written as PDF to <paper_dir>/figures
+paper_tables: [tab_clean_main]                      # also written to <paper_dir>/tables
+
+extra:                      # conformal_extra.py and plot_extra.py, analyses added to the final report
+  arm: noise_trained        # models of these analyses (GCN, error on all buses), main alpha only
+  rules:                    # inspection rules compared with the conformal set; thresholds from the clean calibration half
+    topk: {34bus: 2, 123bus: 3}   # k of the top-k rule: mean number of attacked EVCSs per attacked scenario, rounded
+    f1_grid: 199                  # candidate logit thresholds of the F1-tuned rule, quantiles 0.01 to 0.99 of the calibration logits
+    platt_max_iter: 1000          # iterations of the unpenalized per-EVCS logistic fit (Platt scaling)
+    rand_db: [5]                  # random-noise levels at which the rules are also evaluated
+    pgd_db: [60, 40]              # worst-case levels at which the rules are also evaluated
+  types:                    # coverage of the conformal set by attack type
+    rand_db: 5
+    pgd_db: 40
+  calib:                    # coverage against the number of attacked calibration graphs
+    sizes: [10, 20, 40, 80]       # drawn without replacement from the attacked graphs of each calibration half
+    quantiles: [0.05, 0.95]       # spread of the coverage over cuts and seeds, and of its theoretical distribution
+    subsample_stream: 1           # extra seed entry, so that the cuts stay those of robust_analysis.py
+  attack_figures:           # PowerBench days of Figs. 2 and 3 of the TSG paper, EVCS 2 at bus 890 of the 34-bus feeder
+    data: ../../../../Projects/Source/PB_data/3_EVCS Attacks/34_bus/EVCSAttacks_34.pkl   # PowerBench EVCS attack data
+    station: 2                    # key of the EVCS power series
+    bus: '890'                    # bus of this EVCS
+    normal_index: 61              # Index of the first normal (Nil) day
+    attack_index: {Type 1: 579, Type 2: 851, Type 3: 1574, Type 4: 1946}
+    type_names: {Type 1: slight deviation, Type 2: shifted earlier, Type 3: shifted later, Type 4: surge above the peak}
+    voltage_type: Type 3          # attack type of the voltage figure
+    peak_h: [13, 16]              # hour of the largest normal charging session and the hour the attack moves it to
+
+power_figures:              # plot_power.py
+  meter_pu: 0.002           # accuracy of revenue-grade meters, p.u. (0.2% of nominal voltage)
+  wave:                     # random noise and worst-case error of the same size at one attacked EVCS bus
+    bus: 34bus
+    seed: 42
+    snr_db: 40              # level of both errors on all buses; the worst-case error already lowers the coverage
+  overview:                 # overview figure of the report and the paper
+    height_in: 2.4
+    attacked: ['814', '890']   # EVCSs drawn as attacked; panel (b) shows a test scenario with exactly these attacked
+  spread:                   # single-bus damage against the day-to-day voltage spread of the bus
+    snr_db: 5               # worst-case error on one bus at about meter accuracy, as in fig_map
+    n_print: 5              # most damaging buses printed per feeder
+    labels:                 # bus names written next to points, with their offset in points
+      34bus: {'800': [5, -1], sourcebus: [-4, 6], '802': [4, -3], '806': [4, 0]}
+      123bus: {'150': [4, -3]}

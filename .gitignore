@@ -1,0 +1,4 @@
+# Outputs of the scripts: score arrays, dense exports, metrics and logs
+results/
+__pycache__/
+*.pyc
