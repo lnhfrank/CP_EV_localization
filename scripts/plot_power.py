@@ -318,7 +318,8 @@ KINDS = {'other': ('o', SKY, 9, 'Other buses'), 'evcs': ('*', NAVY, 42, 'EVCS bu
 fig, axes = plt.subplots(1, 2, figsize=(SINGLE, 1.95), sharey=True)
 for ax, bus in zip(axes, ['34bus', '123bus']):
     d, names = load_data(bus)
-    spread = pd.Series(np.median(np.asarray(d['all_x']).std(axis=0), axis=1), index=names)
+    # float64, since in float32 rounding dominates the std of the nearly constant substation voltages
+    spread = pd.Series(np.median(np.asarray(d['all_x']).std(axis=0, dtype=np.float64), axis=1), index=names)
     cov = ds[ds.bus == bus].groupby('threat').cover_pgd.mean()
     evcs = {names[i] for i in d['evcs_node_indices']}
     sub = set(CFG['feeders'][bus]['substation_buses'])
@@ -336,7 +337,7 @@ for ax, bus in zip(axes, ['34bus', '123bus']):
                     textcoords='offset points', fontsize=TICK - 1, va='center', ha='right' if dx < 0 else 'left')
     ax.axhline(1 - ALPHA, color=TARGET, ls='--', lw=0.9)
     ax.set_xscale('log')
-    ax.set_xlim(1e-6, 2e-2)
+    ax.set_xlim(1e-7, 2e-2)
     ax.set_ylim(-0.04, 1.04)
     ax.set_title(FEEDER[bus])
     ax.set_xlabel('Voltage spread (p.u.)')

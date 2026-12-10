@@ -106,5 +106,5 @@ power_figures:              # plot_power.py
     snr_db: 5               # worst-case error on one bus at about meter accuracy, as in fig_map
     n_print: 5              # most damaging buses printed per feeder
     labels:                 # bus names written next to points, with their offset in points
-      34bus: {'800': [5, -1], sourcebus: [-4, 6], '802': [4, -3], '806': [4, 0]}
+      34bus: {'800': [5, -3], sourcebus: [2, 8], '802': [4, -3], '806': [4, 0]}
       123bus: {'150': [4, -3]}

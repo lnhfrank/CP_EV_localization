@@ -81,7 +81,7 @@ def type_facts():
             r = rel[(typ == t)[:, None] & y]
             print(f'   Type {t}: largest change of an attacked EVCS {r.min():.3f} to {r.max():.3f} of its normal peak '
                   f'(median {np.median(r):.3f}, {len(r)} attacked EVCS-days)')
-        sd = V[ben].std(0)                                          # spread over the normal days, per bus and step
+        sd = V[ben].std(0, dtype=np.float64)                        # spread over the normal days, per bus and step
         med = np.median(sd, 1)
         for b in CFG['feeders'][bus]['substation_buses']:
             i = names.index(str(b))
