@@ -16,7 +16,7 @@ error that lowers the logits of the attacked EVCSs ('dn'); f1, f1_rand and f1_pg
 fixed threshold of 0.5 on the same scores. None of them depends on alpha or the cuts.
 
 Writes results/robust/metrics_main.csv and metrics_single.csv, one row per file, error scope, level and alpha.
-Usage: python robust_analysis.py
+Usage: python scripts/robust_analysis.py
 """
 from pathlib import Path
 
@@ -26,8 +26,9 @@ import yaml
 from sklearn.metrics import f1_score, roc_auc_score
 
 HERE = Path(__file__).resolve().parent
-CFG = yaml.safe_load(open(HERE / 'config' / 'robust.yaml'))
-OUT = HERE / CFG['out_dir']
+REPO = HERE.parent                                # repository root; relative paths in the config start here
+CFG = yaml.safe_load(open(REPO / 'config' / 'robust.yaml'))
+OUT = REPO / CFG['out_dir']
 
 
 def lower_quantile(s, alpha):

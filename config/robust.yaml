@@ -1,5 +1,5 @@
 # Robustness of conformal cyberattack localization with voltage-only GNNs (final report)
-# Relative paths start at the folder of the scripts (this repository).
+# Relative paths start at the repository root.
 source_root: ../../../../Projects/4-GU_EV_loc   # clone of GU_EV_localization (TSG code, data cache, trained models), read-only
 
 feeders:

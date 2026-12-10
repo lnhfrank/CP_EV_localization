@@ -25,7 +25,7 @@ robust_analysis.py. Thresholds always come from the clean scores of the calibrat
 
 Writes <report_dir>/tables/tab_rules.tex and tab_types.tex and results/robust/metrics_rules.csv, metrics_types.csv,
 metrics_calib.csv and metrics_calib_summary.csv, and prints the numbers quoted in the report.
-Usage: python conformal_extra.py
+Usage: python scripts/conformal_extra.py
 """
 import pickle
 from pathlib import Path
@@ -39,9 +39,10 @@ from sklearn.linear_model import LogisticRegression
 from robust_analysis import lower_quantile
 
 HERE = Path(__file__).resolve().parent
-CFG = yaml.safe_load(open(HERE / 'config' / 'robust.yaml'))
-OUT = HERE / CFG['out_dir']
-TAB = HERE / CFG['report_dir'] / 'tables'
+REPO = HERE.parent                                # repository root; relative paths in the config start here
+CFG = yaml.safe_load(open(REPO / 'config' / 'robust.yaml'))
+OUT = REPO / CFG['out_dir']
+TAB = REPO / CFG['report_dir'] / 'tables'
 EX = CFG['extra']
 ALPHA = CFG['conformal']['main_alpha']
 ARM, BB = EX['arm'], 'GCN'
@@ -99,7 +100,7 @@ def main():
     cc = CFG['conformal']
     rows_r, rows_t, rows_e, rows_c, shift = [], [], [], [], []
     for bus in FEEDER:
-        d = pickle.load(open(HERE / CFG['source_root'] / CFG['feeders'][bus]['data'], 'rb'))
+        d = pickle.load(open(REPO / CFG['source_root'] / CFG['feeders'][bus]['data'], 'rb'))
         atype_all = np.asarray(d['all_attack_type'])
         del d
         k_top = EX['rules']['topk'][bus]

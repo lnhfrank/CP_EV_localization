@@ -9,7 +9,7 @@ For one feeder, backbone and model arm, and for every seed, the held-out test gr
 The arrays go to one npz file per seed; robust_analysis.py turns them into conformal metrics, so the
 thresholds can be recalibrated without rerunning the models.
 
-Usage: python robust_eval.py --bus 34bus --backbone GCN --arm clean_trained --gpu 0 [--single] [--seeds 42]
+Usage: python scripts/robust_eval.py --bus 34bus --backbone GCN --arm clean_trained --gpu 0 [--single] [--seeds 42]
   --single puts the error on one bus at a time, for every bus in turn (config block single_bus).
 """
 import argparse
@@ -23,8 +23,9 @@ import torch
 import yaml
 
 HERE = Path(__file__).resolve().parent
-CFG = yaml.safe_load(open(HERE / 'config' / 'robust.yaml'))
-ROOT = (HERE / CFG['source_root']).resolve()     # relative paths in the config start at this folder
+REPO = HERE.parent                                # repository root; relative paths in the config start here
+CFG = yaml.safe_load(open(REPO / 'config' / 'robust.yaml'))
+ROOT = (REPO / CFG['source_root']).resolve()     # TSG code
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 from torch_geometric.loader import DataLoader  # noqa: E402
@@ -100,7 +101,7 @@ def run(bus, backbone, arm, dev, single, seeds):
     ref = voltage_noise_reference(d['all_x'])
     sub = [d['bus_to_idx'][b] for b in CFG['feeders'][bus]['substation_buses']]
     ecfg, pcfg, scfg = CFG['error'], CFG['pgd'], CFG['single_bus']
-    out_dir = HERE / CFG['out_dir']
+    out_dir = REPO / CFG['out_dir']
     out_dir.mkdir(parents=True, exist_ok=True)
     seeds = seeds or (scfg['seeds'] if single else CFG['arms'][arm]['seeds'])
     seeds = [s for s in seeds if s in CFG['arms'][arm]['seeds']]

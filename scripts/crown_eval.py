@@ -5,7 +5,7 @@ the exported clean logits, and bounds the logits over the +-eps box around every
 Max pooling over the buses is written as a tree of pairwise maxima, max(a, b) = b + relu(a - b), which
 every bound method handles soundly.
 
-Usage: python crown_eval.py results/robust/dense/34bus_GCN_noise_trained_42.pt --methods IBP CROWN \
+Usage: python scripts/crown_eval.py results/robust/dense/34bus_GCN_noise_trained_42.pt --methods IBP CROWN \
            [--snr 90 80 70] [--batch 16] [--max-graphs 0] [--gpu 0]
 Writes <tag>_crown.npz next to the score arrays of robust_eval.py.
 """

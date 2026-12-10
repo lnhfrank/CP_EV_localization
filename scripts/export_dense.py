@@ -3,7 +3,7 @@
 crown_eval.py runs in the separate `lirpa` conda environment (Python 3.11, auto_LiRPA), which has neither
 PyTorch Geometric nor the TSG code, so everything it needs goes into one .pt file of plain tensors.
 
-Usage (torch-gpu env): python export_dense.py --bus 34bus --backbone GCN --arm noise_trained --seeds 42
+Usage (torch-gpu env): python scripts/export_dense.py --bus 34bus --backbone GCN --arm noise_trained --seeds 42
 """
 import argparse
 import pickle
@@ -22,7 +22,7 @@ if __name__ == '__main__':
     CFG, ROOT = re_.CFG, re_.ROOT
     dev = torch.device('cuda:0')
     d = pickle.load(open(ROOT / CFG['feeders'][a.bus]['data'], 'rb'))
-    out = re_.HERE / CFG['out_dir'] / 'dense'
+    out = re_.REPO / CFG['out_dir'] / 'dense'
     out.mkdir(parents=True, exist_ok=True)
     for seed in a.seeds:
         dm, x, yt, unit, z0, gap, _ = re_.load_seed(a.bus, a.backbone, a.arm, seed, d, dev)

@@ -4,7 +4,7 @@ Style: Times New Roman, IEEE double column (3.5 in single column, 7.16 in
 full width, 8 / 7 / 7 pt printed), drawn at the printed width. label_panels and legends_below come from the
 TSG fig_style.py.
 
-Usage: python plot_robust.py
+Usage: python scripts/plot_robust.py
 """
 import pickle
 import sys
@@ -20,15 +20,16 @@ import yaml
 from matplotlib.lines import Line2D
 
 HERE = Path(__file__).resolve().parent
-CFG = yaml.safe_load(open(HERE / 'config' / 'robust.yaml'))
-sys.path.insert(0, str((HERE / CFG['source_root'] / 'notebooks').resolve()))   # fig_style.py of the TSG code
+REPO = HERE.parent                                # repository root; relative paths in the config start here
+CFG = yaml.safe_load(open(REPO / 'config' / 'robust.yaml'))
+sys.path.insert(0, str((REPO / CFG['source_root'] / 'notebooks').resolve()))   # fig_style.py of the TSG code
 import fig_style as fs  # noqa: E402
 sys.path.insert(0, str(HERE))
 from grid_layout import GRID_34, tidy_layout  # noqa: E402
 
-RES = HERE / CFG['out_dir']
-FIG = HERE / CFG['report_dir'] / 'figures'
-PAPER = HERE / CFG['paper_dir'] if CFG.get('paper_dir') else None   # optional, used only if the folder exists
+RES = REPO / CFG['out_dir']
+FIG = REPO / CFG['report_dir'] / 'figures'
+PAPER = REPO / CFG['paper_dir'] if CFG.get('paper_dir') else None   # optional, used only if the folder exists
 FIG.mkdir(parents=True, exist_ok=True)
 
 DOUBLE, SINGLE = 7.16, 3.5
@@ -220,7 +221,7 @@ LABEL_SIDE_34.update({b_: 'below' for b_ in ('sourcebus', '810', '818', '820', '
 LABEL_SIDE_34['864'] = 'left'
 SIDE = {'above': (0, 1, 'center', 'bottom'), 'below': (0, -1, 'center', 'top'),
         'right': (1, 0, 'left', 'center'), 'left': (-1, 0, 'right', 'center')}
-XY_123 = HERE / 'data' / 'ieee123_bus_xy.csv'      # BusCoords.dat of the OpenDSS IEEE 123-bus test case
+XY_123 = REPO / 'data' / 'ieee123_bus_xy.csv'      # BusCoords.dat of the OpenDSS IEEE 123-bus test case
 ROOT_BUS = {'34bus': 'sourcebus', '123bus': '150'}
 EDGE = '#9ECAE1'
 
@@ -246,7 +247,7 @@ ds = ds[(ds.backbone == BB) & (ds.arm == 'noise_trained') & (ds.alpha == ALPHA)]
 MAP_SNR = 5.0
 fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 3.45), gridspec_kw=dict(width_ratios=[1.0, 1.85]))
 for ax, bus in zip(axes, BUSES):
-    d = pickle.load(open(HERE / CFG['source_root'] / CFG['feeders'][bus]['data'], 'rb'))
+    d = pickle.load(open(REPO / CFG['source_root'] / CFG['feeders'][bus]['data'], 'rb'))
     names = [str(b_) for b_ in d['bus_names']]
     G = nx.Graph()
     G.add_nodes_from(names)

@@ -10,7 +10,7 @@ theoretical beta-binomial distribution.
 The printed facts come from the data caches of both feeders (charging power and voltage as the models read them)
 and from the raw PowerBench file of the 34-bus feeder.
 Style as plot_robust.py (IEEE single column, 8 / 7 / 7 pt).
-Usage: python plot_extra.py
+Usage: python scripts/plot_extra.py
 """
 import pickle
 import sys
@@ -26,13 +26,14 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
 HERE = Path(__file__).resolve().parent
-CFG = yaml.safe_load(open(HERE / 'config' / 'robust.yaml'))
-sys.path.insert(0, str((HERE / CFG['source_root'] / 'notebooks').resolve()))   # fig_style.py of the TSG code
+REPO = HERE.parent                                # repository root; relative paths in the config start here
+CFG = yaml.safe_load(open(REPO / 'config' / 'robust.yaml'))
+sys.path.insert(0, str((REPO / CFG['source_root'] / 'notebooks').resolve()))   # fig_style.py of the TSG code
 import fig_style as fs  # noqa: E402
 EX = CFG['extra']
 AF = EX['attack_figures']
-RES = HERE / CFG['out_dir']
-FIG = HERE / CFG['report_dir'] / 'figures'
+RES = REPO / CFG['out_dir']
+FIG = REPO / CFG['report_dir'] / 'figures'
 FIG.mkdir(parents=True, exist_ok=True)
 
 SINGLE = 3.5
@@ -62,7 +63,7 @@ def save(fig, name):
 # ---- Facts about the attack types, from the data caches that the models read ----
 def type_facts():
     for bus in FEEDER:
-        d = pickle.load(open(HERE / CFG['source_root'] / CFG['feeders'][bus]['data'], 'rb'))
+        d = pickle.load(open(REPO / CFG['source_root'] / CFG['feeders'][bus]['data'], 'rb'))
         st = list(d['evcs_node_indices'])
         P = np.asarray(d['all_x_P'])[:, st, :]                      # charging power of the EVCSs, kW
         y = np.asarray(d['all_y']) > 0
@@ -105,7 +106,7 @@ def hour_axis(ax, label):
 
 
 def attack_figures():
-    data = pickle.load(open(HERE / AF['data'], 'rb'))
+    data = pickle.load(open(REPO / AF['data'], 'rb'))
     by_index = {s['Index']: s for s in data}
     normal_days = [s for s in data if s['Attack Type'] == 'Nil']
     for typ, idx in AF['attack_index'].items():

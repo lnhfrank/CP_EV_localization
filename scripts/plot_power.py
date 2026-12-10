@@ -19,7 +19,7 @@ the seeds) against the day-to-day spread of that bus voltage, which is the std o
 5-minute step, median over the 288 steps.
 
 Style as plot_robust.py (IEEE single column, 8 / 7 / 7 pt).
-Usage: python plot_power.py
+Usage: python scripts/plot_power.py
 """
 import pickle
 import sys
@@ -36,6 +36,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch, Polygon, Rectangle
 
 HERE = Path(__file__).resolve().parent
+REPO = HERE.parent                                # repository root; relative paths in the config start here
 sys.path.insert(0, str(HERE))
 import robust_eval as rev  # noqa: E402  (imports the TSG code read-only)
 from robust_analysis import lower_quantile  # noqa: E402
@@ -45,9 +46,9 @@ from grid_layout import GRID_34  # noqa: E402
 
 CFG = rev.CFG
 PF = CFG['power_figures']
-RES = HERE / CFG['out_dir']
-FIG = HERE / CFG['report_dir'] / 'figures'
-PAPER = HERE / CFG['paper_dir'] if CFG.get('paper_dir') else None   # optional, used only if the folder exists
+RES = REPO / CFG['out_dir']
+FIG = REPO / CFG['report_dir'] / 'figures'
+PAPER = REPO / CFG['paper_dir'] if CFG.get('paper_dir') else None   # optional, used only if the folder exists
 FIG.mkdir(parents=True, exist_ok=True)
 
 SINGLE, DOUBLE = 3.5, 7.16

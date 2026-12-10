@@ -1,7 +1,7 @@
 """Run time per graph of the dense forward pass, IBP and the PGD attack (torch-gpu env, one seed).
 
 CROWN is timed inside crown_eval.py. Writes results/robust/timing.csv.
-Usage: python timing.py [--gpu 0]
+Usage: python scripts/timing.py [--gpu 0]
 """
 import argparse
 import pickle
@@ -38,5 +38,5 @@ for bus in ('34bus', '123bus'):
     t_pgd = clock(lambda: re_.pgd(dm, x, yt, rad, 'dn', CFG['pgd']['steps'], CFG['pgd']['step_frac']), 3)
     rows.append(dict(bus=bus, graphs=n, forward_ms=t_fwd, ibp_ms=t_ibp, pgd_ms=t_pgd))
 df = pd.DataFrame(rows)
-df.to_csv(re_.HERE / CFG['out_dir'] / 'timing.csv', index=False)
+df.to_csv(re_.REPO / CFG['out_dir'] / 'timing.csv', index=False)
 print(df.round(4).to_string())

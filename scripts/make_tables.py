@@ -4,7 +4,7 @@ Writes <report_dir>/tables/*.tex, which the report reads with \\input, writes th
 to <paper_dir>/tables for the TPEC paper if that folder exists, and prints the numbers used in the text, so that every number in the
 report and the paper traces back to results/robust/metrics_*.csv.
 
-Usage: python make_tables.py
+Usage: python scripts/make_tables.py
 """
 import pickle
 from pathlib import Path
@@ -14,11 +14,12 @@ import pandas as pd
 import yaml
 
 HERE = Path(__file__).resolve().parent
-CFG = yaml.safe_load(open(HERE / 'config' / 'robust.yaml'))
-RES = HERE / CFG['out_dir']
-TAB = HERE / CFG['report_dir'] / 'tables'
+REPO = HERE.parent                                # repository root; relative paths in the config start here
+CFG = yaml.safe_load(open(REPO / 'config' / 'robust.yaml'))
+RES = REPO / CFG['out_dir']
+TAB = REPO / CFG['report_dir'] / 'tables'
 TAB.mkdir(parents=True, exist_ok=True)
-PAPER = HERE / CFG['paper_dir'] if CFG.get('paper_dir') else None   # optional, used only if the folder exists
+PAPER = REPO / CFG['paper_dir'] if CFG.get('paper_dir') else None   # optional, used only if the folder exists
 BB, MAIN = 'GCN', CFG['conformal']['main_alpha']
 FEEDER = {'34bus': '34-bus', '123bus': '123-bus'}
 ARM = {'clean_trained': 'Clean', 'noise_trained': 'Noise'}
@@ -169,7 +170,7 @@ for bus in FEEDER:
 # ---- Table: properties of the two feeders (grid parameters and scenario counts only) ----
 cells = {k: [] for k in ('Buses / lines', 'EVCS buses', 'Voltage regulators', 'Scenarios / benign')}
 for bus in FEEDER:
-    d = pickle.load(open(HERE / CFG['source_root'] / CFG['feeders'][bus]['data'], 'rb'))
+    d = pickle.load(open(REPO / CFG['source_root'] / CFG['feeders'][bus]['data'], 'rb'))
     names = [str(b) for b in d['bus_names']]
     yall = np.asarray(d['all_y']) > 0
     att = yall.any(1)
